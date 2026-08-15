@@ -1,11 +1,10 @@
-
-name: Setup and Build
+Name: Setup and Build
 description: Generic setup action
 inputs:
   pnpm-version:
     required: false
     type: string
-    default: '9.14.4'
+    default: '10.34.0'
   node-version:
     required: false
     type: string
