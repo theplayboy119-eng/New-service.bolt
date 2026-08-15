@@ -1,36 +1,26 @@
-name: Analyse des vulnérabilités des dépendances
+name: Setup and Build
+description: "Configuration Node/pnpm et build du projet"
 
-on:
-  push:
-    branches: [ "main", "master" ]
-  pull_request:
-    branches: [ "main", "master" ]
-  workflow_dispatch:
+runs:
+  using: "composite"
+  steps:
+    - name: Install pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: '10.34.0'
 
-jobs:
-  audit:
-    name: Security Analysis
-    runs-on: ubuntu-latest
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+        cache: 'pnpm'
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --no-frozen-lockfile
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: '10.34.0'
-          run_install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20.18.0'
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
-
-      - name: Exécuter npm audit
-        run: pnpm audit --prod
-        continue-on-error: true # Permet de ne pas bloquer le build en cas de vulnérabilités non critiques
+    - name: Exécuter npm audit
+      shell: bash
+      run: pnpm audit --prod
+      continue-on-error: true
+      
